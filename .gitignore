@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
