@@ -272,19 +272,23 @@ HTML_TEMPLATE = """
   <title>__PAGE_TITLE__ | The Arcade</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#128218;</text></svg>">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     /* ---- OPTIONAL EDIT: Change hex color codes below to customize your theme (see Side Quest guide) ---- */
     :root {
-      --page-background: #0f172a; --chat-window-background: #1e293b;
-      --title-and-button-color: #10b981; --your-message-color: #0284c7;
-      --decorative-accent-blue: #0284c7; --message-text-color: #f8fafc; --subtitle-color: #94a3b8;
+      --page-background: #0b1120;
+      --chat-window-background: #111c2e;
+      --title-and-button-color: #60a5fa;
+      --your-message-color: #2563eb;
+      --decorative-accent-blue: #38bdf8;
+      --message-text-color: #f1f5f9;
+      --subtitle-color: #94a3b8;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
       background-color: var(--page-background); color: var(--message-text-color);
-      font-family: 'Roboto', Arial, sans-serif; margin: 0;
+      font-family: 'Inter', Arial, sans-serif; margin: 0;
       display: flex; flex-direction: column; align-items: center;
       min-height: 100vh; min-height: 100dvh;
     }
@@ -317,8 +321,15 @@ HTML_TEMPLATE = """
       color: var(--title-and-button-color);
     }
 
-    .wrap { width: 100%; max-width: 720px; display: flex; flex-direction: column;
-      height: 100vh; height: 100dvh; padding: 32px 16px; }
+    .wrap {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      padding: 28px 24px;
+    }
     .header { text-align: center; margin-bottom: 20px; flex-shrink: 0; }
     .eyebrow { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
       padding: 6px 14px; border-radius: 999px; background: var(--title-and-button-color); color: #062017; margin-bottom: 16px; }
@@ -331,9 +342,17 @@ HTML_TEMPLATE = """
       display: flex; align-items: center; justify-content: center; font-size: 24px; }
     .header h1 { font-size: 24px; margin: 0 0 6px; font-weight: 900; }
     .header p { font-size: 14px; color: var(--subtitle-color); margin: 0; }
-    .wrap-inner { flex: 1; display: flex; flex-direction: column; min-height: 0;
-      background: var(--chat-window-background); border-radius: 16px; overflow: hidden;
-      border: 1px solid rgba(255,255,255,.06); box-shadow: 0 0 40px rgba(16,185,129,.06); }
+    .wrap-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: rgba(17, 28, 46, 0.96);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
     #chatbox { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; }
     .msg.agent { align-self: flex-start; background: rgba(255,255,255,.06); color: var(--message-text-color); }
@@ -359,11 +378,24 @@ HTML_TEMPLATE = """
       cursor: pointer;
       font-size: 20px;
     }
-    .input-row { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255,255,255,.06);
-      padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-    #userInput { flex: 1; background: var(--page-background); color: var(--message-text-color);
-      border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 12px 16px;
-      font-family: 'Roboto', Arial, sans-serif; font-size: 16px; outline: none; }
+    .input-row {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    #userInput {
+      flex: 1;
+      background: #0b1526;
+      color: var(--message-text-color);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
     #userInput:focus { border-color: var(--title-and-button-color); }
     #sendBtn { min-width: 48px; min-height: 48px; border-radius: 50%; border: none;
       background: var(--title-and-button-color); color: #062017; font-size: 18px; cursor: pointer;
@@ -374,18 +406,211 @@ HTML_TEMPLATE = """
       .header { margin: 16px 0 12px; }
       .wrap-inner { border-radius: 0; border-left: none; border-right: none; }
     }
-  </style>
+  
+
+
+/* ===== SKILLSCOUT PROFESSIONAL UI UPGRADE ===== */
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.13), transparent 50%),
+    var(--page-background);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin-bottom: 30px;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.brand-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+
+.hero-copy {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.header .eyebrow {
+  background: rgba(37, 99, 235, 0.13);
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  margin-bottom: 14px;
+}
+
+.header h1 {
+  font-size: clamp(29px, 5vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.header h1 span {
+  color: #60a5fa;
+}
+
+.header p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.header-hint {
+  margin-top: 12px !important;
+  color: #93c5fd !important;
+  font-size: 11px !important;
+}
+
+.suggestions {
+  justify-content: center;
+  padding: 12px 0 18px;
+}
+
+.suggestions button {
+  background: #16243a;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.suggestions button:hover {
+  background: rgba(37, 99, 235, 0.15);
+  border-color: #60a5fa;
+  color: #bfdbfe;
+  transform: translateY(-2px);
+}
+
+.msg {
+  border-radius: 13px;
+  padding: 13px 16px;
+  line-height: 1.65;
+  font-size: 14px;
+}
+
+.msg.agent {
+  background: #1a2940;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.msg.user {
+  background: #1d4ed8;
+}
+
+.sources a {
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+#sendBtn {
+  background: #2563eb;
+  color: white;
+  border-radius: 12px;
+  min-width: 48px;
+}
+
+#sendBtn:hover:not(:disabled) {
+  background: #3b82f6;
+}
+
+#clearHistoryBtn {
+  border-radius: 12px;
+  min-width: 48px;
+}
+
+#clearHistoryBtn:hover {
+  background: rgba(148, 163, 184, 0.1);
+}
+
+#userInput:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 12px;
+  }
+
+  .header {
+    margin: 14px 0 18px;
+  }
+
+  .brand-row {
+    margin-bottom: 22px;
+  }
+
+  .header h1 {
+    font-size: 30px;
+  }
+
+  .wrap-inner {
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .suggestions {
+    justify-content: flex-start;
+  }
+}
+</style>
+
 </head>
 <body>
   <div class="wrap">
     <div class="header">
-      <div class="eyebrow">SKILLSCOUT</div>
-      <div class="badge"><div class="badge-inner">&#128218;</div></div>
-      <h1>__PAGE_TITLE__</h1>
-      <p>Discover Google Cloud skills. Find the right badge. Plan what to learn next.</p>
-      <p class="header-hint">Explore AI, BigQuery, Kubernetes, cloud infrastructure and learning paths.</p>
-    </div>
+      <div class="brand-row">
+        <div class="brand-icon">S</div>
+        <div class="brand-name">SkillScout</div>
+        <div class="brand-tag">ARCADE GEAR</div>
+      </div>
 
+      <div class="hero-copy">
+        <div class="eyebrow">GOOGLE CLOUD ARCADE</div>
+        <h1>Discover your next <span>skill badge.</span></h1>
+        <p>
+          Explore the Google Cloud Arcade GEAR badge catalog,
+          discover relevant learning opportunities, and plan your next milestone.
+        </p>
+        <p class="header-hint">
+          AI &nbsp; · &nbsp; BigQuery &nbsp; · &nbsp; Kubernetes
+          &nbsp; · &nbsp; Cloud Infrastructure &nbsp; · &nbsp; More
+        </p>
+      </div>
+    </div>
     <div class="wrap-inner">
       <div id="chatbox">
         <div class="suggestions" id="suggestions">
@@ -402,7 +627,7 @@ HTML_TEMPLATE = """
       </div>
       <div class="input-row">
         <button id="clearHistoryBtn" title="Clear conversation">↺</button>
-        <input type="text" id="userInput" placeholder="Type a message...">
+        <input type="text" id="userInput" placeholder="Ask about Google Cloud Arcade skill badges...">
         <button id="sendBtn" onclick="sendMessage()">&#10148;</button>
       </div>
     </div>
@@ -511,8 +736,8 @@ HTML_TEMPLATE = """
       });
     } else {
       addMessage(
-        "Hi! I'm SkillScout. I can help you discover Google Cloud skill badges and build a learning path. What would you like to learn?",
-        "agent"
+          "Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯\n\nI search the available Arcade skill badge catalog to help you:\n- Discover badges related to your interests.\n- Find relevant learning opportunities across Google Cloud topics.\n- Compare badges and plan a suggested learning path.\n\nMy recommendations are based on the available Arcade badge catalog, not the entire Google Cloud learning ecosystem.\n\nWhat would you like to explore?",
+          "agent"
       );
     }
 
