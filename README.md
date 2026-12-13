@@ -6,7 +6,7 @@ SkillScout is an AI-powered learning assistant built for Google Cloud Arcade GEA
 
 The application combines **Google Gemini on Vertex AI**, **BigQuery ML**, and **BigQuery Vector Search** in a Retrieval-Augmented Generation (RAG) workflow. Rather than relying only on the language model's general knowledge, SkillScout retrieves relevant records from a curated badge knowledge base and supplies that information to Gemini to generate context-aware recommendations.
 
-**Live application:** [Open SkillScout](https://arcade-agent-vsb4ns4uzq-uc.a.run.app)  
+**Live application:** [Open SkillScout](https://arcade-agent-279090840727.us-central1.run.app/)
 **Source code:** [GitHub Repository](https://github.com/sohinisarkar2002/SkillScout)
 
 ---
@@ -342,13 +342,16 @@ This is browser-side display persistence. It does **not** provide durable server
 ```text
 SkillScout/
 ├── main.py
-│   ├── Flask application and routes
+│   ├── Flask application and routes (/, /about, /privacy, /chat, /robots.txt, /sitemap.xml, /healthz)
 │   ├── Gemini client initialization
 │   ├── BigQuery client initialization
 │   ├── Session handling
 │   ├── Rate limiting and usage checks
-│   ├── BigQuery vector retrieval
-│   └── HTML, CSS, and JavaScript interface
+│   └── BigQuery vector retrieval
+├── templates/
+│   └── Jinja2 pages: base layout, home, about, privacy, 404
+├── static/
+│   └── style.css, app.js, favicon.svg
 ├── requirements.txt
 │   └── Python package dependencies
 ├── Dockerfile
@@ -520,7 +523,8 @@ The application defines several configuration values in `main.py`.
 |---|---|
 | `GOOGLE_CLOUD_PROJECT` | Preferred Google Cloud project ID for Vertex AI client initialization. |
 | `GCLOUD_PROJECT` | Alternative Google Cloud project ID environment variable. |
-| `DEVSHELL_PROJECT_ID` | Fallback project ID environment variable for Cloud Shell compatibility. |re
+| `DEVSHELL_PROJECT_ID` | Project ID environment variable used for Vertex AI client initialization. |
+| `SITE_URL` | Public base URL used for canonical links, `robots.txt` and `sitemap.xml`. Defaults to the Cloud Run URL. |
 | `VERIFY_TOKEN` | Private verification token read from the environment. |
 | `DATASET_ID` | BigQuery dataset identifier; currently `arcade_knowledge`. |
 | `TOP_K_MATCHES` | Number of vector-search matches; currently `4`. |

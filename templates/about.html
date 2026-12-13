@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="container page">
+    <h1>About SkillScout</h1>
+    <p class="lead">A free, AI-powered guide to Google Cloud Arcade GEAR skill badges.</p>
+
+    <section>
+      <h2>Why SkillScout exists</h2>
+      <p>
+        Google Cloud Arcade offers a broad set of hands-on skill badges. Learners often know the area they want to
+        explore, such as AI agents, BigQuery or Kubernetes, but not which badge to start with. SkillScout turns that
+        question into a short conversation and points to relevant learning resources.
+      </p>
+    </section>
+
+    <section>
+      <h2>How recommendations are made</h2>
+      <p>
+        SkillScout uses Retrieval-Augmented Generation (RAG). Your question is converted into an embedding with
+        BigQuery ML, matched against a curated catalog using BigQuery Vector Search, and the top results are passed to
+        Google Gemini on Vertex AI. The model is instructed to use only the supplied catalog information and to say
+        so when nothing relevant is found.
+      </p>
+      <h3>Limitations</h3>
+      <ul>
+        <li>The catalog is limited and may not include every Arcade badge.</li>
+        <li>Learning paths are suggestions, not official prerequisites.</li>
+        <li>AI-generated text can contain mistakes. Verify details on the official badge page.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Independence and attribution</h2>
+      <p>
+        SkillScout is an independent project. It is not affiliated with, endorsed by, or sponsored by Google LLC.
+        Google, Google Cloud, Gemini, BigQuery and Arcade are trademarks of Google LLC. Badge links lead to the
+        official Google Cloud Skills Boost website.
+      </p>
+    </section>
+
+    <section>
+      <h2>Open source and contact</h2>
+      <p>
+        The source code is available under the Apache License 2.0 on
+        <a href="https://github.com/sohinisarkar2002/SkillScout" target="_blank" rel="noopener noreferrer">GitHub</a>.
+        Questions, bug reports and suggestions are welcome through the repository's issue tracker.
+      </p>
+    </section>
+  </div>
+{% endblock %}

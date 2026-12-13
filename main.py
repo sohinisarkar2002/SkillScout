@@ -2,7 +2,7 @@ import os
 import time
 import hmac
 from collections import deque
-from flask import Flask, request, jsonify, Response
+from flask import Flask, request, jsonify, Response, render_template
 from google import genai
 from google.genai import types
 from google.cloud import bigquery
@@ -262,30 +262,108 @@ def retrieve_context(user_query):
         return "No relevant badges found.", []
 
 
+SITE_URL = os.environ.get(
+    "SITE_URL", "https://arcade-agent-279090840727.us-central1.run.app"
+).rstrip("/")
+SITE_DESCRIPTION = (
+    "SkillScout is a free AI assistant that helps Google Cloud Arcade GEAR "
+    "participants discover skill badges, compare options and plan a learning path."
+)
+# path -> (template, title, description)
+PAGES = {
+    "/": ("index.html", PAGE_TITLE, SITE_DESCRIPTION),
+    "/about": (
+        "about.html",
+        "About SkillScout | Google Cloud Arcade Badge Discovery",
+        "Learn how SkillScout uses Gemini and BigQuery Vector Search to recommend "
+        "Google Cloud Arcade skill badges, and what its limitations are.",
+    ),
+    "/privacy": (
+        "privacy.html",
+        "Privacy Policy | SkillScout",
+        "How SkillScout handles chat messages, session identifiers and browser "
+        "storage when you use the Google Cloud Arcade badge assistant.",
+    ),
+}
+
+
+def render_page(path):
+    template, title, description = PAGES[path]
+    return render_template(
+        template, title=title, description=description, site_url=SITE_URL, path=path
+    )
+
+
 @app.route("/", methods=["GET"])
 def home():
-    return HTML_PAGE
+    return render_page("/")
+
+
+@app.route("/about", methods=["GET"])
+def about():
+    return render_page("/about")
+
+
+@app.route("/privacy", methods=["GET"])
+def privacy():
+    return render_page("/privacy")
+
+
+@app.route("/healthz", methods=["GET"])
+def healthz():
+    return jsonify({"status": "ok"})
+
+
+@app.route("/favicon.ico", methods=["GET"])
+def favicon():
+    return app.send_static_file("favicon.svg")
+
 
 @app.route("/robots.txt", methods=["GET"])
 def robots_txt():
-    content = """User-agent: *
-Allow: /
-
-Sitemap: https://arcade-agent-279090840727.us-central1.run.app/sitemap.xml
-"""
+    content = f"User-agent: *\nAllow: /\nDisallow: /chat\n\nSitemap: {SITE_URL}/sitemap.xml\n"
     return Response(content, mimetype="text/plain")
 
 
 @app.route("/sitemap.xml", methods=["GET"])
 def sitemap_xml():
-    content = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>https://arcade-agent-279090840727.us-central1.run.app/</loc>
-    </url>
-</urlset>
-"""
+    urls = "".join(f"  <url><loc>{SITE_URL}{p}</loc></url>\n" for p in PAGES)
+    content = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}</urlset>\n"
+    )
     return Response(content, mimetype="application/xml")
+
+
+@app.errorhandler(404)
+def not_found(_error):
+    if request.path == "/chat":
+        return jsonify({"error": "Not found."}), 404
+    return (
+        render_template(
+            "error.html",
+            title="Page not found | SkillScout",
+            description="The page you requested could not be found.",
+            site_url=SITE_URL,
+            path=request.path,
+        ),
+        404,
+    )
+
+
+@app.after_request
+def add_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+    )
+    if request.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
+
 
 @app.route("/chat", methods=["POST"])
 def chat_endpoint():
@@ -362,873 +440,6 @@ def chat_endpoint():
             500,
         )
 
-
-HTML_TEMPLATE = r"""
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-
-  <title>__PAGE_TITLE__</title>
-
-  <meta name="description" content="Discover Google Cloud Arcade GEAR skill badges with SkillScout. Explore relevant learning topics, compare badge options, and plan a suggested learning path.">
-
-  <meta name="robots" content="index, follow">
-
-  <link rel="canonical" href="https://arcade-agent-279090840727.us-central1.run.app/">
-
-  <meta name="google-site-verification" content="_-ug1XEibvBzshg7q4aXUvHlGDlyOvi24KvPROBcCx8" />
-
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="SkillScout | Google Cloud Arcade GEAR Badge Discovery Assistant">
-  <meta property="og:description" content="Discover Google Cloud Arcade GEAR skill badges, explore learning opportunities, and plan your next learning milestone.">
-  <meta property="og:url" content="https://arcade-agent-279090840727.us-central1.run.app/">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
-  <style>
-    /* ---- OPTIONAL EDIT: Change hex color codes below to customize your theme (see Side Quest guide) ---- */
-    :root {
-      --page-background: #0b1120;
-      --chat-window-background: #111c2e;
-      --title-and-button-color: #60a5fa;
-      --your-message-color: #2563eb;
-      --decorative-accent-blue: #38bdf8;
-      --message-text-color: #f1f5f9;
-      --subtitle-color: #94a3b8;
-    }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      background-color: var(--page-background); color: var(--message-text-color);
-      font-family: 'Inter', Arial, sans-serif; margin: 0;
-      display: flex; flex-direction: column; align-items: center;
-      min-height: 100vh; min-height: 100dvh;
-    }
-
-    .header-hint {
-      margin-top: 7px !important;
-      font-size: 12px !important;
-      opacity: .8;
-    }
-
-    .suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 8px 0 12px;
-    }
-
-    .suggestions button {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,.18);
-      color: var(--message-text-color);
-      border-radius: 18px;
-      padding: 9px 13px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    .suggestions button:hover {
-      border-color: var(--title-and-button-color);
-      color: var(--title-and-button-color);
-    }
-
-    .wrap {
-      width: 100%;
-      max-width: 900px;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-      padding: 28px 24px;
-    }
-    .header { text-align: center; margin-bottom: 20px; flex-shrink: 0; }
-    .eyebrow { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-      padding: 6px 14px; border-radius: 999px; background: var(--title-and-button-color); color: #062017; margin-bottom: 16px; }
-    .badge { width: 60px; height: 60px; padding: 3px; margin: 0 auto 12px;
-      background: linear-gradient(135deg, var(--title-and-button-color), var(--your-message-color));
-      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
-      display: flex; align-items: center; justify-content: center; }
-    .badge-inner { width: 100%; height: 100%; background: var(--chat-window-background);
-      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
-      display: flex; align-items: center; justify-content: center; font-size: 24px; }
-    .header h1 { font-size: 24px; margin: 0 0 6px; font-weight: 900; }
-    .header p { font-size: 14px; color: var(--subtitle-color); margin: 0; }
-    .wrap-inner {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      background: rgba(17, 28, 46, 0.96);
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
-    }
-
-    #chatbox {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .suggestions {
-      flex-shrink: 0;
-      }
-
-      .msg {
-      flex-shrink: 0;
-      }
-
-
-    .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; }
-    .msg.agent { align-self: flex-start; background: rgba(255,255,255,.06); color: var(--message-text-color); }
-    .msg.agent ul { margin: 6px 0; padding-left: 20px; }
-    .msg.agent li { margin-bottom: 4px; }
-    .sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1);
-      display: flex; flex-direction: column; gap: 4px; }
-    .sources a { color: var(--your-message-color); font-size: 13px; text-decoration: none; }
-    .sources a:hover { text-decoration: underline; }
-    .msg.user { align-self: flex-end; background: var(--your-message-color); color: #fff; }
-    .typing { align-self: flex-start; display: flex; gap: 4px; padding: 10px 14px; }
-    .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--subtitle-color);
-      animation: bounce 1.2s infinite ease-in-out; }
-    .typing span:nth-child(2) { animation-delay: .15s; }
-    .typing span:nth-child(3) { animation-delay: .3s; }
-    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
-    #clearHistoryBtn {
-      min-width: 42px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,.15);
-      background: transparent;
-      color: var(--message-text-color);
-      cursor: pointer;
-      font-size: 20px;
-    }
-    .input-row {
-      display: flex;
-      gap: 12px;
-      padding: 16px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-      padding-bottom: calc(16px + env(safe-area-inset-bottom));
-    }
-    #userInput {
-      flex: 1;
-      background: #0b1526;
-      color: var(--message-text-color);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px;
-      padding: 15px 18px;
-      font-family: 'Inter', Arial, sans-serif;
-      font-size: 14px;
-      outline: none;
-    }
-    #userInput:focus { border-color: var(--title-and-button-color); }
-    #sendBtn { min-width: 48px; min-height: 48px; border-radius: 50%; border: none;
-      background: var(--title-and-button-color); color: #062017; font-size: 18px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
-    #sendBtn:disabled { opacity: .5; cursor: not-allowed; }
-
-    /* Original mobile CSS removed. Responsive styling is defined in the final mobile media query. */
-  
-
-
-/* ===== SKILLSCOUT PROFESSIONAL UI UPGRADE ===== */
-
-body {
-  background:
-    radial-gradient(
-      ellipse at 50% 0%,
-      rgba(37, 99, 235, 0.13),
-      transparent 50%
-    ),
-    var(--page-background);
-}
-
-/* ===== BRANDING ===== */
-
-.brand-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  margin-bottom: 30px;
-}
-
-.brand-icon {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #2563eb, #38bdf8);
-  color: white;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.brand-name {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-
-.brand-tag {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #93c5fd;
-  border: 1px solid rgba(96, 165, 250, 0.3);
-  padding: 5px 9px;
-  border-radius: 6px;
-}
-
-/* ===== HERO SECTION ===== */
-
-.hero-copy {
-  max-width: 680px;
-  margin: 0 auto;
-}
-
-.header .eyebrow {
-  background: rgba(37, 99, 235, 0.13);
-  color: #93c5fd;
-  border: 1px solid rgba(96, 165, 250, 0.2);
-  font-size: 10px;
-  letter-spacing: 1.3px;
-  margin-bottom: 14px;
-}
-
-.header h1 {
-  font-size: clamp(29px, 5vw, 42px);
-  font-weight: 800;
-  letter-spacing: -1.5px;
-  line-height: 1.15;
-  margin-bottom: 12px;
-}
-
-.header h1 span {
-  color: #60a5fa;
-}
-
-.header p {
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.header-hint {
-  margin-top: 12px !important;
-  color: #93c5fd !important;
-  font-size: 11px !important;
-}
-
-/* ===== SUGGESTION BUTTONS ===== */
-
-.suggestions {
-  justify-content: center;
-  padding: 12px 0 18px;
-}
-
-.suggestions button {
-  background: #16243a;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  color: #cbd5e1;
-  border-radius: 10px;
-  padding: 11px 15px;
-  font-size: 12px;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.suggestions button:hover {
-  background: rgba(37, 99, 235, 0.15);
-  border-color: #60a5fa;
-  color: #bfdbfe;
-  transform: translateY(-2px);
-}
-
-/* ===== CHAT MESSAGES ===== */
-
-.msg {
-  border-radius: 13px;
-  padding: 13px 16px;
-  line-height: 1.65;
-  font-size: 14px;
-}
-
-.msg.agent {
-  background: #1a2940;
-  border: 1px solid rgba(148, 163, 184, 0.1);
-}
-
-.msg.user {
-  background: #1d4ed8;
-}
-
-/* ===== SOURCE LINKS ===== */
-
-.sources a {
-  color: #93c5fd;
-  font-weight: 600;
-}
-
-/* ===== SEND BUTTON ===== */
-
-#sendBtn {
-  background: #2563eb;
-  color: white;
-  border-radius: 12px;
-  min-width: 48px;
-}
-
-#sendBtn:hover:not(:disabled) {
-  background: #3b82f6;
-}
-
-/* ===== CLEAR HISTORY BUTTON ===== */
-
-#clearHistoryBtn {
-  border-radius: 12px;
-  min-width: 48px;
-}
-
-#clearHistoryBtn:hover {
-  background: rgba(148, 163, 184, 0.1);
-}
-
-/* ===== INPUT FOCUS ===== */
-
-#userInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-/* ===== PROFESSIONAL MARKDOWN RESPONSE STYLING ===== */
-
-.msg.agent {
-  max-width: 90%;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.msg.agent p {
-  margin: 0 0 12px;
-}
-
-.msg.agent h1,
-.msg.agent h2,
-.msg.agent h3 {
-  color: #93c5fd;
-  line-height: 1.4;
-  margin: 18px 0 10px;
-}
-
-.msg.agent h1 {
-  font-size: 21px;
-}
-
-.msg.agent h2 {
-  font-size: 19px;
-}
-
-.msg.agent h3 {
-  font-size: 16px;
-}
-
-.msg.agent strong {
-  color: #f8fafc;
-  font-weight: 700;
-}
-
-.msg.agent ul,
-.msg.agent ol {
-  padding-left: 24px;
-  margin: 10px 0 16px;
-}
-
-.msg.agent li {
-  margin-bottom: 8px;
-  padding-left: 3px;
-}
-
-.msg.agent a {
-  color: #93c5fd;
-  text-decoration: none;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.msg.agent a:hover {
-  text-decoration: underline;
-}
-
-.msg.agent hr {
-  border: 0;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
-  margin: 16px 0;
-}
-
-.msg.agent blockquote {
-  border-left: 3px solid #60a5fa;
-  padding: 8px 14px;
-  margin: 12px 0;
-  background: rgba(37, 99, 235, 0.08);
-  color: #cbd5e1;
-}
-
-.msg.agent code {
-  background: rgba(148, 163, 184, 0.15);
-  padding: 2px 5px;
-  border-radius: 4px;
-  font-size: 13px;
-}
-
-.msg.agent pre {
-  background: #0b1526;
-  padding: 14px;
-  border-radius: 10px;
-  overflow-x: auto;
-}
-
-.msg.agent pre code {
-  background: none;
-  padding: 0;
-}
-
-.msg.agent table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 12px 0;
-  font-size: 13px;
-}
-
-.msg.agent th,
-.msg.agent td {
-  padding: 9px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  text-align: left;
-}
-
-.msg.agent th {
-  background: rgba(37, 99, 235, 0.15);
-  color: #bfdbfe;
-}
-
-.msg.agent > :last-child {
-  margin-bottom: 0;
-}
-
-/* ===== RELATED LEARNING RESOURCES ===== */
-
-.sources {
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
-}
-
-.sources::before {
-  content: "RELATED LEARNING RESOURCES";
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #94a3b8;
-  margin-bottom: 10px;
-}
-
-.sources a {
-  display: block;
-  padding: 9px 12px;
-  margin-bottom: 7px;
-  background: rgba(37, 99, 235, 0.08);
-  border: 1px solid rgba(96, 165, 250, 0.15);
-  border-radius: 8px;
-}
-
-/* ===== MOBILE RESPONSIVENESS ===== */
-
-@media (max-width: 640px) {
-
-  .wrap {
-    padding: 12px;
-  }
-
-  .header {
-    margin: 14px 0 18px;
-  }
-
-  .brand-row {
-    margin-bottom: 22px;
-  }
-
-  .header h1 {
-    font-size: 30px;
-  }
-
-  .wrap-inner {
-    border-radius: 16px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-  }
-
-  .suggestions {
-    justify-content: flex-start;
-  }
-
-  .msg.agent {
-    max-width: 96%;
-    font-size: 13px;
-  }
-
-  .msg.agent table {
-    display: block;
-    overflow-x: auto;
-  }
-
-  /* ===== SKILLSCOUT SEO CONTENT ===== */
-
-.seo-content {
-  width: 100%;
-  max-width: 900px;
-  padding: 12px 24px 48px;
-  margin: 0 auto;
-  color: #cbd5e1;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.seo-content section {
-  margin-bottom: 20px;
-  padding: 24px;
-  background: rgba(17, 28, 46, 0.96);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 16px;
-}
-
-.seo-content h2 {
-  color: #f8fafc;
-  font-size: 21px;
-  margin: 0 0 14px;
-}
-
-.seo-content h3 {
-  color: #93c5fd;
-  font-size: 15px;
-  margin: 18px 0 6px;
-}
-
-.seo-content p {
-  margin: 0 0 12px;
-}
-
-.seo-content ul {
-  padding-left: 22px;
-  margin: 10px 0;
-}
-
-.seo-content li {
-  margin-bottom: 7px;
-}
-
-.seo-content section > :last-child {
-  margin-bottom: 0;
-}
-
-@media (max-width: 640px) {
-  .seo-content {
-    padding: 12px 12px 32px;
-  }
-
-  .seo-content section {
-    padding: 18px;
-  }
-
-  .seo-content h2 {
-    font-size: 19px;
-  }
-
-}
-
-</style>
-
-</head>
-<body>
-  <div class="wrap">
-    <div class="header">
-      <div class="brand-row">
-        <div class="brand-icon">S</div>
-        <div class="brand-name">SkillScout</div>
-        <div class="brand-tag">ARCADE GEAR</div>
-      </div>
-
-      <div class="hero-copy">
-        <div class="eyebrow">GOOGLE CLOUD ARCADE</div>
-        <h1>Discover your next <span>skill badge.</span></h1>
-        <p>
-          Explore the Google Cloud Arcade GEAR badge catalog,
-          discover relevant learning opportunities, and plan your next milestone.
-        </p>
-        <p class="header-hint">
-          AI &nbsp; · &nbsp; BigQuery &nbsp; · &nbsp; Kubernetes
-          &nbsp; · &nbsp; Cloud Infrastructure &nbsp; · &nbsp; More
-        </p>
-      </div>
-    </div>
-    <div class="wrap-inner">
-      <div id="chatbox">
-        <div class="suggestions" id="suggestions">
-          <button onclick="useSuggestion('Which badge should I take to learn AI agents?')">
-            Learn AI agents
-          </button>
-          <button onclick="useSuggestion('Recommend a learning path for BigQuery.')">
-            Explore BigQuery
-          </button>
-          <button onclick="useSuggestion('Which badges cover Generative AI?')">
-            Discover Generative AI
-          </button>
-        </div>
-      </div>
-      <div class="input-row">
-        <button id="clearHistoryBtn" title="Clear conversation">↺</button>
-        <input type="text" id="userInput" placeholder="Ask about Google Cloud Arcade skill badges...">
-        <button id="sendBtn" onclick="sendMessage()">&#10148;</button>
-      </div>
-    </div>
-  </div>
-
-
-
-  <script>
-    const sessionIdKey = "skillscout_session_id";
-
-    let sessionId = localStorage.getItem(sessionIdKey);
-
-    if (!sessionId) {
-      sessionId = window.crypto?.randomUUID?.() || "session-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-      localStorage.setItem(sessionIdKey, sessionId);
-    }
-
-    const chatbox = document.getElementById("chatbox");
-
-
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-
-    
-     function formatMessage(text) {
-      const NL = String.fromCharCode(10);
-      const escaped = escapeHtml(text).replace(/\\*\\*(.+?)\\*\\*/g, "<strong>$1</strong>");
-      return escaped.split(NL + NL).map(function(block) {
-        const lines = block.split(NL).filter(function(l) { return l.trim(); });
-        const isList = lines.length > 0 && lines.every(function(l) { return /^[-*]\\s/.test(l.trim()); });
-        if (isList) {
-          const items = lines.map(function(l) { return "<li>" + l.trim().slice(2) + "</li>"; }).join("");
-          return "<ul>" + items + "</ul>";
-        }
-        return lines.join("<br>");
-      }).join("<br><br>");
-    }
-
-
-    function addMessage(text, sender, sources, save = true) {
-      const div = document.createElement("div");
-      div.className = "msg " + sender;
-
-      if (sender === "agent") {
-        div.innerHTML = DOMPurify.sanitize(marked.parse(text));
-
-        if (sources && sources.length) {
-          const sourcesDiv = document.createElement("div");
-          sourcesDiv.className = "sources";
-
-          sources.forEach(function(source) {
-            const link = document.createElement("a");
-            link.href = source.url;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = source.name;
-            sourcesDiv.appendChild(link);
-          });
-
-          div.appendChild(sourcesDiv);
-        }
-      } else {
-        div.textContent = text;
-      }
-
-      chatbox.appendChild(div);
-      chatbox.scrollTop = chatbox.scrollHeight;
-
-      if (save) {
-        conversationHistory.push({
-          text: text,
-          sender: sender,
-          sources: sources || []
-        });
-
-        localStorage.setItem(
-          "skillscout_history",
-          JSON.stringify(conversationHistory)
-        );
-      }
-
-      return div;
-    }
-
-    let conversationHistory = [];
-
-    try {
-      conversationHistory = JSON.parse(
-        localStorage.getItem("skillscout_history") || "[]"
-      );
-    } catch (error) {
-      conversationHistory = [];
-    }
-    
-    
-    const welcomeMessage =
-      "Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯\n\n" +
-      "I search the available Arcade skill badge catalog to help you:\n" +
-      "- Discover badges related to your interests.\n" +
-      "- Find relevant learning opportunities across Google Cloud topics.\n" +
-      "- Compare badges and plan a suggested learning path.\n\n" +
-      "My recommendations are based on the available Arcade badge catalog.\n\n" +
-      "What would you like to explore?";
-
-    if (conversationHistory.length > 0) {
-
-      conversationHistory.forEach(function(message) {
-        addMessage(
-          message.text,
-          message.sender,
-          message.sources,
-          false
-        );
-      });
-
-      if (conversationHistory.some(message => message.sender === "user")) {
-        document.getElementById("suggestions").style.display = "none";
-      }
-
-    } else {
-
-      addMessage(
-        `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
-
-        I search the available Arcade skill badge catalog to help you:
-
-        - Discover badges related to your interests.
-        - Find relevant learning opportunities across Google Cloud topics.
-        - Compare badges and plan a suggested learning path.
-
-        My recommendations are based on the available Arcade badge catalog. 
-        What would you like to explore?`,
-
-        "agent"
-      );
-
-    }
-
-
-
-    function showTyping() {
-      const div = document.createElement("div");
-      div.className = "typing";
-      div.id = "typingIndicator";
-      div.innerHTML = "<span></span><span></span><span></span>";
-      chatbox.appendChild(div);
-      chatbox.scrollTop = chatbox.scrollHeight;
-    }
-
-
-    function hideTyping() {
-      const el = document.getElementById("typingIndicator");
-      if (el) el.remove();
-    }
-
-    function useSuggestion(text) {
-      document.getElementById("userInput").value = text;
-      document.getElementById("suggestions").style.display = "none";
-      sendMessage();
-    }
-
-    async function sendMessage() {
-      const input = document.getElementById("userInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-
-      const btn = document.getElementById("sendBtn");
-      addMessage(text, "user");
-      input.value = "";
-      input.disabled = true;
-      btn.disabled = true;
-      showTyping();
-
-
-      try {
-        const response = await fetch("/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: sessionId })
-        });
-
-
-        const data = await response.json();
-        hideTyping();
-        if (data.error) {
-          addMessage(data.error, "agent");
-        } else {
-          addMessage(data.reply, "agent", data.sources);
-        }
-      } catch (err) {
-        hideTyping();
-        addMessage("Something went wrong. Please try again.", "agent");
-      } finally {
-        input.disabled = false;
-        btn.disabled = false;
-        input.focus();
-      }
-    }
-
-    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
-      if (!confirm("Clear this conversation?")) return;
-
-      localStorage.removeItem("skillscout_history");
-      localStorage.removeItem("skillscout_session_id");
-
-      location.reload();
-    });
-
-
-    document.getElementById("userInput").addEventListener("input", () => {
-      if (document.getElementById("userInput").value.trim()) {
-        document.getElementById("suggestions").style.display = "none";
-      }
-    });
-
-    document.getElementById("userInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
-  </script>
-</body>
-</html>
-"""
-
-
-HTML_PAGE = HTML_TEMPLATE.replace("__PAGE_TITLE__", PAGE_TITLE).replace(
-    "__AGENT_TAGLINE__", AGENT_TAGLINE
-)
 
 
 if __name__ == "__main__":

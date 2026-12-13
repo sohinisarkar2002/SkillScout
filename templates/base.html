@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  {% block robots %}<meta name="robots" content="index, follow, max-image-preview:large">{% endblock %}
+  <meta name="theme-color" content="#0b1120">
+  <link rel="canonical" href="{{ site_url }}{{ path }}">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <meta name="google-site-verification" content="_-ug1XEibvBzshg7q4aXUvHlGDlyOvi24KvPROBcCx8">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SkillScout">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ site_url }}{{ path }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ description }}">
+
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand-row" href="/" aria-label="SkillScout home">
+        <span class="brand-icon" aria-hidden="true">S</span>
+        <span class="brand-name">SkillScout</span>
+        <span class="brand-tag">ARCADE GEAR</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/"{% if path == '/' %} aria-current="page"{% endif %}>Home</a>
+        <a href="/about"{% if path == '/about' %} aria-current="page"{% endif %}>About</a>
+        <a href="/privacy"{% if path == '/privacy' %} aria-current="page"{% endif %}>Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav aria-label="Footer navigation">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="https://github.com/sohinisarkar2002/SkillScout" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <p>SkillScout is an independent, unofficial learning-discovery project. It is not affiliated with, endorsed by, or sponsored by Google LLC. Google Cloud and Google Cloud Arcade are trademarks of Google LLC.</p>
+      <p>AI-generated recommendations may be inaccurate. Always confirm badge details on the official Google Cloud Skills Boost pages.</p>
+      <p>&copy; 2026 SkillScout. Licensed under Apache 2.0.</p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
