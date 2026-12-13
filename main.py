@@ -7,8 +7,9 @@ from google import genai
 from google.genai import types
 from google.cloud import bigquery
 
-
-client = genai.Client(vertexai=True, project=os.environ.get("DEVSHELL_PROJECT_ID"), location="global")
+client = genai.Client(
+    vertexai=True, project=os.environ.get("DEVSHELL_PROJECT_ID"), location="global"
+)
 bq_client = bigquery.Client()
 
 
@@ -19,7 +20,6 @@ DATASET_ID = "arcade_knowledge"
 #     "Answer only using the badge information provided with each question, and say so clearly when "
 #     "something isn't covered in it."
 # )
-
 
 
 ROLE_DESCRIPTION = """
@@ -125,10 +125,25 @@ AGENT_TAGLINE = "Find your next Google Cloud learning milestone."
 PAGE_TITLE = "SkillScout"
 
 # ---- DO NOT EDIT BELOW THIS LINE: Core agent and verification logic ----
-SYSTEM_INSTRUCTION = ROLE_DESCRIPTION + (
-    " Keep replies short and skimmable. Use markdown: **bold** for badge names, "
-    "\"- \" bullet points for lists, and a blank line between groups when it helps."
-)
+SYSTEM_INSTRUCTION = ROLE_DESCRIPTION + """
+
+  ADDITIONAL RESPONSE FORMATTING RULES:
+
+  1. Always return properly formatted Markdown.
+  2. Use ## for main section headings and ### for subsections.
+  3. Use numbered lists for recommended learning sequences.
+  4. Use bullet points for explanations.
+  5. Bold important badge names and technical concepts.
+  6. Keep paragraphs short and readable.
+  7. Use blank lines between paragraphs and sections.
+  8. Avoid excessive horizontal separators.
+  9. Never output literal escape sequences such as \\n or \\.
+  10. Never concatenate multiple URLs into a single link.
+  11. Do not invent badge information or learning resources.
+  12. Keep answers concise, structured and actionable.
+  13. Clearly distinguish catalog facts from suggested learning paths.
+  """
+
 app = Flask(__name__)
 
 # Cost and abuse protection.
@@ -161,11 +176,16 @@ def is_rate_limited(client_ip):
 
 def is_verifier_request():
     token = request.headers.get("X-Verify-Token", "")
-    return bool(VERIFY_TOKEN) and hmac.compare_digest(token.encode(), VERIFY_TOKEN.encode())
+    return bool(VERIFY_TOKEN) and hmac.compare_digest(
+        token.encode(), VERIFY_TOKEN.encode()
+    )
 
 
 def is_over_budget():
-    return not is_verifier_request() and _lifetime_cost_estimate > MAX_LIFETIME_COST_ESTIMATE
+    return (
+        not is_verifier_request()
+        and _lifetime_cost_estimate > MAX_LIFETIME_COST_ESTIMATE
+    )
 
 
 def track_cost(response):
@@ -183,8 +203,7 @@ def track_cost(response):
     output_tokens = max(0, total_tokens - prompt_tokens)
 
     _lifetime_cost_estimate += (
-        prompt_tokens * PRICE_PER_INPUT_TOKEN
-        + output_tokens * PRICE_PER_OUTPUT_TOKEN
+        prompt_tokens * PRICE_PER_INPUT_TOKEN + output_tokens * PRICE_PER_OUTPUT_TOKEN
     )
 
 
@@ -200,8 +219,8 @@ def get_chat(session_id):
             model="gemini-3.5-flash",
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
-                thinking_config=types.ThinkingConfig(thinking_level="low")
-            )
+                thinking_config=types.ThinkingConfig(thinking_level="low"),
+            ),
         )
     return chat_sessions[session_id]
 
@@ -224,12 +243,19 @@ def retrieve_context(user_query):
         )
     """
     job_config = bigquery.QueryJobConfig(
-        query_parameters=[bigquery.ScalarQueryParameter("user_query", "STRING", user_query)]
+        query_parameters=[
+            bigquery.ScalarQueryParameter("user_query", "STRING", user_query)
+        ]
     )
     try:
         results = list(bq_client.query(sql, job_config=job_config).result())
-        context_text = "\n".join(f"- {row.badge_name}: {row.content}" for row in results) or "No relevant badges found."
-        sources = [{"name": row.badge_name, "url": row.url} for row in results if row.url]
+        context_text = (
+            "\n".join(f"- {row.badge_name}: {row.content}" for row in results)
+            or "No relevant badges found."
+        )
+        sources = [
+            {"name": row.badge_name, "url": row.url} for row in results if row.url
+        ]
         return context_text, sources
     except Exception as e:
         print(f"Knowledge base search error: {e}")
@@ -245,46 +271,76 @@ def home():
 def chat_endpoint():
     client_ip = get_client_ip()
     if is_rate_limited(client_ip):
-        return jsonify({"error": "Too many requests. Please wait a moment and try again."}), 429
-
+        return (
+            jsonify(
+                {"error": "Too many requests. Please wait a moment and try again."}
+            ),
+            429,
+        )
 
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
-        return jsonify({
-            "error": "Invalid request. Please send a valid JSON message."
-        }), 400
+        return (
+            jsonify({"error": "Invalid request. Please send a valid JSON message."}),
+            400,
+        )
 
     user_message = data.get("message", "")
     session_id = data.get("session_id", "")
 
     if not isinstance(user_message, str) or not isinstance(session_id, str):
-        return jsonify({
-            "error": "Message and session ID must be strings."
-        }), 400
+        return jsonify({"error": "Message and session ID must be strings."}), 400
     # session_id = data.get("session_id", "")
     if not user_message.strip():
         return jsonify({"error": "No 'message' field provided."}), 400
     if not session_id:
         return jsonify({"error": "No 'session_id' field provided."}), 400
     if len(user_message) > MAX_INPUT_CHARS:
-        return jsonify({"error": f"Please keep your question under {MAX_INPUT_CHARS} characters."}), 400
+        return (
+            jsonify(
+                {
+                    "error": f"Please keep your question under {MAX_INPUT_CHARS} characters."
+                }
+            ),
+            400,
+        )
     if is_over_budget():
-        return jsonify({"error": "This agent has reached its usage limit for this deployment."}), 429
-
+        return (
+            jsonify(
+                {"error": "This agent has reached its usage limit for this deployment."}
+            ),
+            429,
+        )
 
     try:
         context, sources = retrieve_context(user_message)
         chat = get_chat(session_id)
-        augmented_message = f"Relevant badge info:\n{context}\n\nUser question: {user_message}"
+        augmented_message = (
+            f"Relevant badge info:\n{context}\n\nUser question: {user_message}"
+        )
         response = chat.send_message(augmented_message)
         track_cost(response)
         return jsonify({"reply": response.text, "sources": sources})
     except Exception as e:
         error_text = str(e)
         if "RESOURCE_EXHAUSTED" in error_text or "429" in error_text:
-            return jsonify({"error": "The AI is briefly overloaded right now, please wait a few seconds and try again."}), 429
-        return jsonify({"error": "Something went wrong generating a response. Please try again."}), 500
+            return (
+                jsonify(
+                    {
+                        "error": "The AI is briefly overloaded right now, please wait a few seconds and try again."
+                    }
+                ),
+                429,
+            )
+        return (
+            jsonify(
+                {
+                    "error": "Something went wrong generating a response. Please try again."
+                }
+            ),
+            500,
+        )
 
 
 HTML_TEMPLATE = """
@@ -296,6 +352,8 @@ HTML_TEMPLATE = """
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#128218;</text></svg>">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
   <style>
     /* ---- OPTIONAL EDIT: Change hex color codes below to customize your theme (see Side Quest guide) ---- */
     :root {
@@ -424,11 +482,8 @@ HTML_TEMPLATE = """
       background: var(--title-and-button-color); color: #062017; font-size: 18px; cursor: pointer;
       display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
     #sendBtn:disabled { opacity: .5; cursor: not-allowed; }
-    @media (max-width: 640px) {
-      .wrap { padding: 0; }
-      .header { margin: 16px 0 12px; }
-      .wrap-inner { border-radius: 0; border-left: none; border-right: none; }
-    }
+
+    /* Original mobile CSS removed. Responsive styling is defined in the final mobile media query. */
   
 
 
@@ -436,9 +491,15 @@ HTML_TEMPLATE = """
 
 body {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(37, 99, 235, 0.13), transparent 50%),
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(37, 99, 235, 0.13),
+      transparent 50%
+    ),
     var(--page-background);
 }
+
+/* ===== BRANDING ===== */
 
 .brand-row {
   display: flex;
@@ -477,6 +538,8 @@ body {
   border-radius: 6px;
 }
 
+/* ===== HERO SECTION ===== */
+
 .hero-copy {
   max-width: 680px;
   margin: 0 auto;
@@ -514,6 +577,8 @@ body {
   font-size: 11px !important;
 }
 
+/* ===== SUGGESTION BUTTONS ===== */
+
 .suggestions {
   justify-content: center;
   padding: 12px 0 18px;
@@ -537,6 +602,8 @@ body {
   transform: translateY(-2px);
 }
 
+/* ===== CHAT MESSAGES ===== */
+
 .msg {
   border-radius: 13px;
   padding: 13px 16px;
@@ -553,10 +620,14 @@ body {
   background: #1d4ed8;
 }
 
+/* ===== SOURCE LINKS ===== */
+
 .sources a {
   color: #93c5fd;
   font-weight: 600;
 }
+
+/* ===== SEND BUTTON ===== */
 
 #sendBtn {
   background: #2563eb;
@@ -569,6 +640,8 @@ body {
   background: #3b82f6;
 }
 
+/* ===== CLEAR HISTORY BUTTON ===== */
+
 #clearHistoryBtn {
   border-radius: 12px;
   min-width: 48px;
@@ -578,12 +651,160 @@ body {
   background: rgba(148, 163, 184, 0.1);
 }
 
+/* ===== INPUT FOCUS ===== */
+
 #userInput:focus {
   border-color: #60a5fa;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
+/* ===== PROFESSIONAL MARKDOWN RESPONSE STYLING ===== */
+
+.msg.agent {
+  max-width: 90%;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.msg.agent p {
+  margin: 0 0 12px;
+}
+
+.msg.agent h1,
+.msg.agent h2,
+.msg.agent h3 {
+  color: #93c5fd;
+  line-height: 1.4;
+  margin: 18px 0 10px;
+}
+
+.msg.agent h1 {
+  font-size: 21px;
+}
+
+.msg.agent h2 {
+  font-size: 19px;
+}
+
+.msg.agent h3 {
+  font-size: 16px;
+}
+
+.msg.agent strong {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+.msg.agent ul,
+.msg.agent ol {
+  padding-left: 24px;
+  margin: 10px 0 16px;
+}
+
+.msg.agent li {
+  margin-bottom: 8px;
+  padding-left: 3px;
+}
+
+.msg.agent a {
+  color: #93c5fd;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.msg.agent a:hover {
+  text-decoration: underline;
+}
+
+.msg.agent hr {
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  margin: 16px 0;
+}
+
+.msg.agent blockquote {
+  border-left: 3px solid #60a5fa;
+  padding: 8px 14px;
+  margin: 12px 0;
+  background: rgba(37, 99, 235, 0.08);
+  color: #cbd5e1;
+}
+
+.msg.agent code {
+  background: rgba(148, 163, 184, 0.15);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.msg.agent pre {
+  background: #0b1526;
+  padding: 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.msg.agent pre code {
+  background: none;
+  padding: 0;
+}
+
+.msg.agent table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.msg.agent th,
+.msg.agent td {
+  padding: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  text-align: left;
+}
+
+.msg.agent th {
+  background: rgba(37, 99, 235, 0.15);
+  color: #bfdbfe;
+}
+
+.msg.agent > :last-child {
+  margin-bottom: 0;
+}
+
+/* ===== RELATED LEARNING RESOURCES ===== */
+
+.sources {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.sources::before {
+  content: "RELATED LEARNING RESOURCES";
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.sources a {
+  display: block;
+  padding: 9px 12px;
+  margin-bottom: 7px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(96, 165, 250, 0.15);
+  border-radius: 8px;
+}
+
+/* ===== MOBILE RESPONSIVENESS ===== */
+
 @media (max-width: 640px) {
+
   .wrap {
     padding: 12px;
   }
@@ -608,7 +829,19 @@ body {
   .suggestions {
     justify-content: flex-start;
   }
+
+  .msg.agent {
+    max-width: 96%;
+    font-size: 13px;
+  }
+
+  .msg.agent table {
+    display: block;
+    overflow-x: auto;
+  }
+
 }
+
 </style>
 
 </head>
@@ -678,18 +911,23 @@ body {
 
 
     function formatMessage(text) {
-      const NL = String.fromCharCode(10);
-      const escaped = escapeHtml(text).replace(/\\*\\*(.+?)\\*\\*/g, "<strong>$1</strong>");
-      return escaped.split(NL + NL).map(function(block) {
-        const lines = block.split(NL).filter(function(l) { return l.trim(); });
-        const isList = lines.length > 0 && lines.every(function(l) { return /^[-*]\\s/.test(l.trim()); });
-        if (isList) {
-          const items = lines.map(function(l) { return "<li>" + l.trim().slice(2) + "</li>"; }).join("");
-          return "<ul>" + items + "</ul>";
-        }
-        return lines.join("<br>");
-      }).join("<br><br>");
-    }
+      if (!text) return "";
+
+      // Normalize escaped newlines from Gemini responses
+      text = text
+            .replace(/\\[ \t]*\r?\n/g, "\n")
+            .replace(/\\n/g, "\n")
+            .replace(/\r\n/g, "\n");
+
+      // Convert Markdown into HTML
+      const html = marked.parse(text, {
+          gfm: true,
+          breaks: true
+      });
+
+      // Sanitize HTML before displaying
+      return DOMPurify.sanitize(html);
+  }
 
 
     function addMessage(text, sender, sources, save = true) {
@@ -865,10 +1103,8 @@ body {
 """
 
 
-HTML_PAGE = (
-    HTML_TEMPLATE
-    .replace("__PAGE_TITLE__", PAGE_TITLE)
-    .replace("__AGENT_TAGLINE__", AGENT_TAGLINE)
+HTML_PAGE = HTML_TEMPLATE.replace("__PAGE_TITLE__", PAGE_TITLE).replace(
+    "__AGENT_TAGLINE__", AGENT_TAGLINE
 )
 
 
