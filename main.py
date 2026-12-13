@@ -171,10 +171,21 @@ def is_over_budget():
 def track_cost(response):
     if is_verifier_request():
         return
+
     global _lifetime_cost_estimate
-    prompt_tokens = response.usage_metadata.prompt_token_count
-    billable_output_tokens = response.usage_metadata.total_token_count - prompt_tokens
-    _lifetime_cost_estimate += prompt_tokens * PRICE_PER_INPUT_TOKEN + billable_output_tokens * PRICE_PER_OUTPUT_TOKEN
+
+    usage = response.usage_metadata
+    if not usage:
+        return
+
+    prompt_tokens = usage.prompt_token_count or 0
+    total_tokens = usage.total_token_count or prompt_tokens
+    output_tokens = max(0, total_tokens - prompt_tokens)
+
+    _lifetime_cost_estimate += (
+        prompt_tokens * PRICE_PER_INPUT_TOKEN
+        + output_tokens * PRICE_PER_OUTPUT_TOKEN
+    )
 
 
 def get_client_ip():
@@ -237,9 +248,21 @@ def chat_endpoint():
         return jsonify({"error": "Too many requests. Please wait a moment and try again."}), 429
 
 
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid request. Please send a valid JSON message."
+        }), 400
+
     user_message = data.get("message", "")
     session_id = data.get("session_id", "")
+
+    if not isinstance(user_message, str) or not isinstance(session_id, str):
+        return jsonify({
+            "error": "Message and session ID must be strings."
+        }), 400
+    # session_id = data.get("session_id", "")
     if not user_message.strip():
         return jsonify({"error": "No 'message' field provided."}), 400
     if not session_id:
@@ -724,22 +747,37 @@ body {
       conversationHistory = [];
     }
 
+
     if (conversationHistory.length > 0) {
-      document.getElementById("suggestions").style.display = "none";
-      conversationHistory.forEach(function(message) {
-        addMessage(
-          message.text,
-          message.sender,
-          message.sources,
-          false
-        );
-      });
+        conversationHistory.forEach(function(message) {
+            addMessage(
+                message.text,
+                message.sender,
+                message.sources,
+                false
+            );
+        });
+
+        if (conversationHistory.some(message => message.sender === "user")) {
+            document.getElementById("suggestions").style.display = "none";
+        }
+
     } else {
-      addMessage(
-          "Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯\n\nI search the available Arcade skill badge catalog to help you:\n- Discover badges related to your interests.\n- Find relevant learning opportunities across Google Cloud topics.\n- Compare badges and plan a suggested learning path.\n\nMy recommendations are based on the available Arcade badge catalog, not the entire Google Cloud learning ecosystem.\n\nWhat would you like to explore?",
-          "agent"
-      );
+        addMessage(
+            `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
+
+        I search the available Arcade skill badge catalog to help you:
+        - Discover badges related to your interests.
+        - Find relevant learning opportunities across Google Cloud topics.
+        - Compare badges and plan a suggested learning path.
+
+        My recommendations are based on the available Arcade badge catalog, not the entire Google Cloud learning ecosystem.
+
+        What would you like to explore?`,
+            "agent"
+        );
     }
+
 
 
     function showTyping() {
