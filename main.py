@@ -1037,6 +1037,7 @@ body {
         - Compare badges and plan a suggested learning path.
 
         My recommendations are based on the available Arcade badge catalog. What would you like to explore?`,
+        
         "agent"
       );
 
