@@ -129,13 +129,19 @@ The backend includes:
 - Request validation for message and session identifier fields.
 - Estimated Gemini token-usage tracking.
 - A configurable estimated lifetime usage threshold of $4.50.
-- Verification-token-based exemption for authorized verification requests.
+- Verification-token-based exemption from estimated usage tracking for authorized verification requests.
 
-These controls use in-memory application state and are not globally coordinated across Cloud Run instances.
+The verification-token exemption does not bypass request rate limiting.
+
+These controls use in-memory application state and are not globally coordinated across Cloud Run instances. The estimated cost threshold is not a hard billing limit and may be exceeded before the application blocks further requests.
 
 10. **Instance-local usage controls:** Rate-limit counters and estimated lifetime cost tracking are stored in process memory. They reset when the process restarts and are not shared across multiple Cloud Run instances.
 
-11. **Session identifier management:** The backend associates chat sessions with browser-generated identifiers, but does not implement persistent session storage, expiration, or authenticated ownership.
+11. **Session identifier management:** The backend associates chat sessions with browser-generated identifiers, but does not implement persistent session storage, expiration, or authenticated ownership. Session entries can remain in memory for the lifetime of the application process.
+
+12. **Limited catalog coverage:** The current knowledge base contains 28 indexed badge records. Recommendations are limited by this catalog's coverage and may not represent the entire Google Cloud Arcade learning ecosystem.
+
+13. **Estimated cost tracking:** The $4.50 threshold is based on estimated Gemini token usage. It does not represent actual Google Cloud billing, does not include BigQuery costs, and is not a guaranteed spending cap.
 
 ---
 
