@@ -1008,13 +1008,12 @@ body {
                 false
             );
         });
-
-        if (conversationHistory.some(message => message.sender === "user")) {
-            document.getElementById("suggestions").style.display = "none";
-        }
-
     } else {
         addMessage(welcomeMessage, "agent", [], false);
+    }
+
+    if (conversationHistory.some(message => message.sender === "user")) {
+        document.getElementById("suggestions").style.display = "none";
     }
 
 
