@@ -1036,8 +1036,9 @@ body {
         - Find relevant learning opportunities across Google Cloud topics.
         - Compare badges and plan a suggested learning path.
 
-        My recommendations are based on the available Arcade badge catalog. What would you like to explore?`,
-        
+        My recommendations are based on the available Arcade badge catalog. 
+        What would you like to explore?`,
+
         "agent"
       );
 
