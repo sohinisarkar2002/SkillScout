@@ -514,7 +514,7 @@ The application defines several configuration values in `main.py`.
 |---|---|
 | `GOOGLE_CLOUD_PROJECT` | Preferred Google Cloud project ID for Vertex AI client initialization. |
 | `GCLOUD_PROJECT` | Alternative Google Cloud project ID environment variable. |
-| `DEVSHELL_PROJECT_ID` | Fallback project ID environment variable for Cloud Shell compatibility. |
+| `DEVSHELL_PROJECT_ID` | Fallback project ID environment variable for Cloud Shell compatibility. |re
 | `VERIFY_TOKEN` | Private verification token read from the environment. |
 | `DATASET_ID` | BigQuery dataset identifier; currently `arcade_knowledge`. |
 | `TOP_K_MATCHES` | Number of vector-search matches; currently `4`. |
