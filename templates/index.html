@@ -41,86 +41,176 @@
 {% endblock %}
 
 {% block content %}
-  <div class="container">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="eyebrow">Google Cloud Arcade</div>
-      <h1 id="hero-title">Discover your next <span>skill badge.</span></h1>
-      <p>
-        SkillScout is a free AI assistant for Google Cloud Arcade GEAR participants. Describe what you want
-        to learn and get relevant skill badge suggestions, comparisons and a suggested learning path.
-      </p>
-      <p class="header-hint">AI &middot; BigQuery &middot; Kubernetes &middot; Cloud Infrastructure &middot; More</p>
-    </section>
-
-    <section class="chat-section" aria-label="SkillScout chat assistant">
-      <div class="wrap-inner">
-        <div id="chatbox" role="log" aria-live="polite" aria-label="Conversation">
-          <div class="suggestions" id="suggestions">
-            <button type="button" data-suggestion="Which badge should I take to learn AI agents?">Learn AI agents</button>
-            <button type="button" data-suggestion="Recommend a learning path for BigQuery.">Explore BigQuery</button>
-            <button type="button" data-suggestion="Which badges cover Generative AI?">Discover Generative AI</button>
-          </div>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">Google Cloud Arcade GEAR</div>
+        <h1 id="hero-title">Find your next <span>skill badge</span> in seconds.</h1>
+        <p class="hero-lead">
+          Tell SkillScout what you want to learn. It searches the Arcade badge catalog, explains the best matches
+          and suggests what to explore next.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#assistant">Start exploring</a>
+          <a class="btn btn-ghost" href="#how-it-works">How it works</a>
         </div>
-        <div class="input-row">
-          <button type="button" id="clearHistoryBtn" title="Clear conversation" aria-label="Clear conversation">&#8634;</button>
-          <label class="sr-only" for="userInput">Ask about Google Cloud Arcade skill badges</label>
-          <input type="text" id="userInput" maxlength="1500" autocomplete="off" placeholder="Ask about Google Cloud Arcade skill badges...">
-          <button type="button" id="sendBtn" aria-label="Send message">&#10148;</button>
+        <div class="hero-stats">
+          <div class="stat"><strong>28</strong><span>badges indexed</span></div>
+          <div class="stat"><strong>Gemini</strong><span>on Vertex AI</span></div>
+          <div class="stat"><strong>Free</strong><span>no sign-up</span></div>
         </div>
       </div>
-      <noscript><p>SkillScout's chat assistant requires JavaScript. Please enable JavaScript to use it.</p></noscript>
-    </section>
 
-    <div class="content">
-      <section aria-labelledby="what-is">
-        <h2 id="what-is">What is SkillScout?</h2>
-        <p>
-          Google Cloud Arcade offers many hands-on skill badges, and it can be hard to know where to begin.
-          SkillScout lets you ask in plain language, for example "Which badge should I take to learn AI agents?",
-          and answers using information retrieved from a curated badge catalog.
-        </p>
-        <p>
-          Answers are generated with Google Gemini on Vertex AI and grounded in badge records found with BigQuery
-          Vector Search. When the catalog has no suitable match, SkillScout says so instead of guessing.
-        </p>
-      </section>
-
-      <section aria-labelledby="how-it-works">
-        <h2 id="how-it-works">How it works</h2>
-        <ul>
-          <li><strong>Ask a question.</strong> Describe the technology or skill you want to learn.</li>
-          <li><strong>Semantic search.</strong> Your question is matched against badge descriptions using vector embeddings.</li>
-          <li><strong>Grounded answer.</strong> Gemini explains the best matches and links to the related learning resources.</li>
-          <li><strong>Plan next steps.</strong> Ask for a suggested learning path or a comparison between badges.</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="topics">
-        <h2 id="topics">Topics covered</h2>
-        <ul>
-          <li>Generative AI, Gemini applications and AI agents</li>
-          <li>BigQuery, data analytics and data warehousing</li>
-          <li>Kubernetes and cloud infrastructure</li>
-          <li>Google Cloud networking and compute</li>
-          <li>Cloud Storage, data lakes and data governance</li>
-          <li>Cloud SQL and database migration</li>
-          <li>Google Workspace and collaboration workflows</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="faq">
-        <h2 id="faq">Frequently asked questions</h2>
-        <h3>Is SkillScout an official Google product?</h3>
-        <p>No. It is an independent project and is not affiliated with or endorsed by Google LLC.</p>
-        <h3>Are the suggested learning paths official?</h3>
-        <p>No. They are recommendations only, not official prerequisites. Always confirm details on the official Google Cloud Skills Boost badge pages.</p>
-        <h3>Does the catalog include every Arcade badge?</h3>
-        <p>No. The catalog is limited, so a missing badge does not mean it does not exist.</p>
-        <h3>What happens to my conversation?</h3>
-        <p>See our <a href="/privacy">Privacy Policy</a>. In short: your messages are sent to the service to generate an answer, and the visible chat history is stored only in your own browser.</p>
-      </section>
+      <div id="assistant">
+        <div class="app-panel">
+          <div class="app-bar">
+            <div class="app-avatar" aria-hidden="true">S</div>
+            <div>
+              <div class="app-bar-title">SkillScout Assistant</div>
+              <div class="app-bar-sub">Badge discovery &middot; online</div>
+            </div>
+            <div class="spacer"></div>
+            <button type="button" id="clearHistoryBtn" title="Clear conversation" aria-label="Clear conversation">&#8634;</button>
+          </div>
+          <div id="chatbox" role="log" aria-live="polite" aria-label="Conversation">
+            <div class="suggestions" id="suggestions">
+              <button type="button" data-suggestion="Which badge should I take to learn AI agents?">Learn AI agents<small>Build with Gemini and ADK</small></button>
+              <button type="button" data-suggestion="Recommend a learning path for BigQuery.">Explore BigQuery<small>Analytics and data warehousing</small></button>
+              <button type="button" data-suggestion="Which badges cover Generative AI?">Discover Generative AI<small>Gemini-powered applications</small></button>
+              <button type="button" data-suggestion="I want to learn Kubernetes and cloud infrastructure. Where should I start?">Cloud infrastructure<small>Kubernetes and networking</small></button>
+            </div>
+          </div>
+          <div class="input-row">
+            <label class="sr-only" for="userInput">Ask about Google Cloud Arcade skill badges</label>
+            <input type="text" id="userInput" maxlength="1500" autocomplete="off" placeholder="Ask about Google Cloud Arcade skill badges...">
+            <button type="button" id="sendBtn" aria-label="Send message">&#10148;</button>
+          </div>
+        </div>
+        <p class="app-note">AI-generated suggestions. Verify details on the official badge page.</p>
+        <noscript><p class="app-note">The chat assistant requires JavaScript.</p></noscript>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="band" id="what-is" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">What is SkillScout?</p>
+        <h2 id="features-title">A guide to Google Cloud Arcade skill badges</h2>
+        <p>
+          Arcade offers many hands-on skill badges, and it can be hard to know where to begin. Ask in plain language
+          and get answers grounded in a curated badge catalog.
+        </p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon blue" aria-hidden="true">&#9906;</div>
+          <h3>Semantic badge search</h3>
+          <p>Questions are matched to badge descriptions with BigQuery Vector Search, so you don't need the exact badge name.</p>
+        </article>
+        <article class="card">
+          <div class="icon green" aria-hidden="true">&#10003;</div>
+          <h3>Grounded, honest answers</h3>
+          <p>Gemini answers only from the retrieved catalog and says so when nothing relevant is found, instead of guessing.</p>
+        </article>
+        <article class="card">
+          <div class="icon yellow" aria-hidden="true">&#8644;</div>
+          <h3>Compare and plan</h3>
+          <p>Compare badges side by side and ask for a suggested learning path, with links to the related resources.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head center">
+        <p class="kicker">How it works</p>
+        <h2 id="how-title">From question to learning path in four steps</h2>
+      </div>
+      <div class="grid-4">
+        <article class="card step">
+          <span class="num">STEP 1</span>
+          <h3>Ask</h3>
+          <p>Describe the technology or skill you want to learn.</p>
+        </article>
+        <article class="card step">
+          <span class="num">STEP 2</span>
+          <h3>Search</h3>
+          <p>Your question is embedded and compared with the badge catalog.</p>
+        </article>
+        <article class="card step">
+          <span class="num">STEP 3</span>
+          <h3>Explain</h3>
+          <p>Gemini explains the best matches and how they fit your goal.</p>
+        </article>
+        <article class="card step">
+          <span class="num">STEP 4</span>
+          <h3>Explore</h3>
+          <p>Follow the links and ask for a suggested order to learn in.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="topics" aria-labelledby="topics-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Topics covered</p>
+        <h2 id="topics-title">Across the Google Cloud ecosystem</h2>
+      </div>
+      <div class="topic-chips">
+        <span>Generative AI and Gemini</span>
+        <span>AI agents</span>
+        <span>BigQuery and analytics</span>
+        <span>Data warehousing</span>
+        <span>Kubernetes</span>
+        <span>Cloud infrastructure</span>
+        <span>Networking and compute</span>
+        <span>Cloud Storage and data lakes</span>
+        <span>Data governance</span>
+        <span>Cloud SQL and migration</span>
+        <span>Google Workspace</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head center">
+        <p class="kicker">FAQ</p>
+        <h2 id="faq-title">Frequently asked questions</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is SkillScout an official Google product?</summary>
+          <p>No. It is an independent project and is not affiliated with or endorsed by Google LLC.</p>
+        </details>
+        <details>
+          <summary>Are the suggested learning paths official?</summary>
+          <p>No. They are recommendations only, not official prerequisites. Always confirm details on the official Google Cloud Skills Boost badge pages.</p>
+        </details>
+        <details>
+          <summary>Does the catalog include every Arcade badge?</summary>
+          <p>No. The catalog is limited, so a missing badge does not mean it does not exist.</p>
+        </details>
+        <details>
+          <summary>What happens to my conversation?</summary>
+          <p>Your messages are sent to the service to generate an answer, and the visible chat history is stored only in your own browser. See the <a href="/privacy">Privacy Policy</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container">
+      <div class="cta">
+        <h2>Ready to pick your next badge?</h2>
+        <p>Ask SkillScout what you want to learn and get a recommendation in seconds.</p>
+        <a class="btn btn-primary" href="#assistant">Ask SkillScout</a>
+      </div>
+    </div>
+  </section>
 {% endblock %}
 
 {% block scripts %}

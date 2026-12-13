@@ -6,7 +6,7 @@
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}">
   {% block robots %}<meta name="robots" content="index, follow, max-image-preview:large">{% endblock %}
-  <meta name="theme-color" content="#0b1120">
+  <meta name="theme-color" content="#080d19">
   <link rel="canonical" href="{{ site_url }}{{ path }}">
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <meta name="google-site-verification" content="_-ug1XEibvBzshg7q4aXUvHlGDlyOvi24KvPROBcCx8">
@@ -37,6 +37,7 @@
         <a href="/"{% if path == '/' %} aria-current="page"{% endif %}>Home</a>
         <a href="/about"{% if path == '/about' %} aria-current="page"{% endif %}>About</a>
         <a href="/privacy"{% if path == '/privacy' %} aria-current="page"{% endif %}>Privacy</a>
+        <a class="nav-cta" href="/#assistant">Ask SkillScout</a>
       </nav>
     </div>
   </header>
@@ -47,15 +48,35 @@
 
   <footer class="site-footer">
     <div class="container">
-      <nav aria-label="Footer navigation">
-        <a href="/">Home</a>
-        <a href="/about">About</a>
-        <a href="/privacy">Privacy Policy</a>
-        <a href="https://github.com/sohinisarkar2002/SkillScout" target="_blank" rel="noopener noreferrer">Source code</a>
-      </nav>
-      <p>SkillScout is an independent, unofficial learning-discovery project. It is not affiliated with, endorsed by, or sponsored by Google LLC. Google Cloud and Google Cloud Arcade are trademarks of Google LLC.</p>
-      <p>AI-generated recommendations may be inaccurate. Always confirm badge details on the official Google Cloud Skills Boost pages.</p>
-      <p>&copy; 2026 SkillScout. Licensed under Apache 2.0.</p>
+      <div class="footer-grid">
+        <div>
+          <a class="brand-row" href="/" aria-label="SkillScout home">
+            <span class="brand-icon" aria-hidden="true">S</span>
+            <span class="brand-name">SkillScout</span>
+          </a>
+          <p>A free AI assistant for finding Google Cloud Arcade GEAR skill badges and planning what to learn next.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/#assistant">Badge assistant</a></li>
+            <li><a href="/#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="/about">About</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="https://github.com/sohinisarkar2002/SkillScout" target="_blank" rel="noopener noreferrer">Source code</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="legal">
+        <p>SkillScout is an independent, unofficial learning-discovery project. It is not affiliated with, endorsed by, or sponsored by Google LLC. Google, Google Cloud, Gemini and BigQuery are trademarks of Google LLC.</p>
+        <p>AI-generated recommendations may be inaccurate. Confirm badge details on the official Google Cloud Skills Boost pages. &copy; 2026 SkillScout &middot; Apache 2.0.</p>
+      </div>
     </div>
   </footer>
   {% block scripts %}{% endblock %}
