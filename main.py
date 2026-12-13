@@ -343,7 +343,7 @@ def chat_endpoint():
         )
 
 
-HTML_TEMPLATE = """
+HTML_TEMPLATE = r"""
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -434,7 +434,26 @@ HTML_TEMPLATE = """
       border: 1px solid rgba(148, 163, 184, 0.16);
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
     }
-    #chatbox { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    #chatbox {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .suggestions {
+      flex-shrink: 0;
+      }
+
+      .msg {
+      flex-shrink: 0;
+      }
+
+
     .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; }
     .msg.agent { align-self: flex-start; background: rgba(255,255,255,.06); color: var(--message-text-color); }
     .msg.agent ul { margin: 6px 0; padding-left: 20px; }
@@ -896,7 +915,7 @@ body {
     let sessionId = localStorage.getItem(sessionIdKey);
 
     if (!sessionId) {
-      sessionId = crypto.randomUUID();
+      sessionId = window.crypto?.randomUUID?.() || "session-" + Date.now() + "-" + Math.random().toString(36).slice(2);
       localStorage.setItem(sessionIdKey, sessionId);
     }
 
@@ -911,29 +930,19 @@ body {
 
 
     
-    function formatMessage(text) {
-        if (!text) return "";
-
-        text = String(text)
-            .replace(/\\[ \t]*\r?\n/g, "\n")
-            .replace(/\\n/g, "\n")
-            .replace(/\r\n/g, "\n");
-
-        // Use Markdown libraries when they are available.
-        if (typeof marked !== "undefined" &&
-            typeof DOMPurify !== "undefined") {
-            const html = marked.parse(text, {
-                gfm: true,
-                breaks: true
-            });
-
-            return DOMPurify.sanitize(html);
+     function formatMessage(text) {
+      const NL = String.fromCharCode(10);
+      const escaped = escapeHtml(text).replace(/\\*\\*(.+?)\\*\\*/g, "<strong>$1</strong>");
+      return escaped.split(NL + NL).map(function(block) {
+        const lines = block.split(NL).filter(function(l) { return l.trim(); });
+        const isList = lines.length > 0 && lines.every(function(l) { return /^[-*]\\s/.test(l.trim()); });
+        if (isList) {
+          const items = lines.map(function(l) { return "<li>" + l.trim().slice(2) + "</li>"; }).join("");
+          return "<ul>" + items + "</ul>";
         }
-
-        // Fallback: display the message even if a CDN fails.
-        return escapeHtml(text).replace(/\n/g, "<br>");
+        return lines.join("<br>");
+      }).join("<br><br>");
     }
-
 
 
     function addMessage(text, sender, sources, save = true) {
@@ -941,7 +950,7 @@ body {
       div.className = "msg " + sender;
 
       if (sender === "agent") {
-        div.innerHTML = formatMessage(text);
+        div.innerHTML = DOMPurify.sanitize(marked.parse(text));
 
         if (sources && sources.length) {
           const sourcesDiv = document.createElement("div");
@@ -990,50 +999,49 @@ body {
     } catch (error) {
       conversationHistory = [];
     }
-
-
     
     
-    const welcomeMessage = `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
+    const welcomeMessage =
+      "Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯\n\n" +
+      "I search the available Arcade skill badge catalog to help you:\n" +
+      "- Discover badges related to your interests.\n" +
+      "- Find relevant learning opportunities across Google Cloud topics.\n" +
+      "- Compare badges and plan a suggested learning path.\n\n" +
+      "My recommendations are based on the available Arcade badge catalog.\n\n" +
+      "What would you like to explore?";
 
-    I search the available Arcade skill badge catalog to help you:
+    if (conversationHistory.length > 0) {
 
-    - Discover badges related to your interests.
-    - Find relevant learning opportunities across Google Cloud topics.
-    - Compare badges and plan a suggested learning path.
+      conversationHistory.forEach(function(message) {
+        addMessage(
+          message.text,
+          message.sender,
+          message.sources,
+          false
+        );
+      });
 
-    My recommendations are based on the available Arcade badge catalog, not the entire Google Cloud learning ecosystem.
-
-    What would you like to explore?`;
-
-    // Restore an existing conversation only if it contains a user message.
-    const hasUserMessage = conversationHistory.some(
-        message => message.sender === "user"
-    );
-
-    if (hasUserMessage) {
-        conversationHistory.forEach(function(message) {
-            addMessage(
-                message.text,
-                message.sender,
-                message.sources || [],
-                false
-            );
-        });
-
+      if (conversationHistory.some(message => message.sender === "user")) {
         document.getElementById("suggestions").style.display = "none";
+      }
 
     } else {
-        // Clear stale assistant-only history and display the welcome message.
-        conversationHistory = [];
-        localStorage.removeItem("skillscout_history");
 
-        addMessage(welcomeMessage, "agent", [], false);
-    }
+      addMessage(
+        `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
 
+      I search the available Arcade skill badge catalog to help you:
 
-    if (conversationHistory.some(message => message.sender === "user")) {
-        document.getElementById("suggestions").style.display = "none";
+      - Discover badges related to your interests.
+      - Find relevant learning opportunities across Google Cloud topics.
+      - Compare badges and plan a suggested learning path.
+
+      My recommendations are based on the available Arcade badge catalog.
+
+      **What would you like to explore?**`,
+        "agent"
+      );
+
     }
 
 
