@@ -1030,15 +1030,13 @@ body {
       addMessage(
         `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
 
-      I search the available Arcade skill badge catalog to help you:
+        I search the available Arcade skill badge catalog to help you:
 
-      - Discover badges related to your interests.
-      - Find relevant learning opportunities across Google Cloud topics.
-      - Compare badges and plan a suggested learning path.
+        - Discover badges related to your interests.
+        - Find relevant learning opportunities across Google Cloud topics.
+        - Compare badges and plan a suggested learning path.
 
-      My recommendations are based on the available Arcade badge catalog.
-
-      **What would you like to explore?**`,
+        My recommendations are based on the available Arcade badge catalog. What would you like to explore?`,
         "agent"
       );
 
