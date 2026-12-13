@@ -910,24 +910,30 @@ body {
     }
 
 
+    
     function formatMessage(text) {
-      if (!text) return "";
+        if (!text) return "";
 
-      // Normalize escaped newlines from Gemini responses
-      text = text
+        text = String(text)
             .replace(/\\[ \t]*\r?\n/g, "\n")
             .replace(/\\n/g, "\n")
             .replace(/\r\n/g, "\n");
 
-      // Convert Markdown into HTML
-      const html = marked.parse(text, {
-          gfm: true,
-          breaks: true
-      });
+        // Use Markdown libraries when they are available.
+        if (typeof marked !== "undefined" &&
+            typeof DOMPurify !== "undefined") {
+            const html = marked.parse(text, {
+                gfm: true,
+                breaks: true
+            });
 
-      // Sanitize HTML before displaying
-      return DOMPurify.sanitize(html);
-  }
+            return DOMPurify.sanitize(html);
+        }
+
+        // Fallback: display the message even if a CDN fails.
+        return escapeHtml(text).replace(/\n/g, "<br>");
+    }
+
 
 
     function addMessage(text, sender, sources, save = true) {
@@ -987,6 +993,7 @@ body {
 
 
     
+    
     const welcomeMessage = `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
 
     I search the available Arcade skill badge catalog to help you:
@@ -999,18 +1006,31 @@ body {
 
     What would you like to explore?`;
 
-    if (conversationHistory.length > 0) {
+    // Restore an existing conversation only if it contains a user message.
+    const hasUserMessage = conversationHistory.some(
+        message => message.sender === "user"
+    );
+
+    if (hasUserMessage) {
         conversationHistory.forEach(function(message) {
             addMessage(
                 message.text,
                 message.sender,
-                message.sources,
+                message.sources || [],
                 false
             );
         });
+
+        document.getElementById("suggestions").style.display = "none";
+
     } else {
+        // Clear stale assistant-only history and display the welcome message.
+        conversationHistory = [];
+        localStorage.removeItem("skillscout_history");
+
         addMessage(welcomeMessage, "agent", [], false);
     }
+
 
     if (conversationHistory.some(message => message.sender === "user")) {
         document.getElementById("suggestions").style.display = "none";
