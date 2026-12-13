@@ -2,7 +2,7 @@ import os
 import time
 import hmac
 from collections import deque
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
 from google import genai
 from google.genai import types
 from google.cloud import bigquery
@@ -122,7 +122,7 @@ Your goal is not merely to list badges. Help participants make an informed decis
 # AGENT_TAGLINE = "Ask me which skill badge to try next."
 # PAGE_TITLE = "Researcher"
 AGENT_TAGLINE = "Find your next Google Cloud learning milestone."
-PAGE_TITLE = "SkillScout"
+PAGE_TITLE = "SkillScout | Google Cloud Arcade GEAR Badge Discovery Assistant"
 
 # ---- DO NOT EDIT BELOW THIS LINE: Core agent and verification logic ----
 SYSTEM_INSTRUCTION = ROLE_DESCRIPTION + """
@@ -266,6 +266,26 @@ def retrieve_context(user_query):
 def home():
     return HTML_PAGE
 
+@app.route("/robots.txt", methods=["GET"])
+def robots_txt():
+    content = """User-agent: *
+Allow: /
+
+Sitemap: https://arcade-agent-279090840727.us-central1.run.app/sitemap.xml
+"""
+    return Response(content, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml", methods=["GET"])
+def sitemap_xml():
+    content = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://arcade-agent-279090840727.us-central1.run.app/</loc>
+    </url>
+</urlset>
+"""
+    return Response(content, mimetype="application/xml")
 
 @app.route("/chat", methods=["POST"])
 def chat_endpoint():
@@ -348,10 +368,21 @@ HTML_TEMPLATE = r"""
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>__PAGE_TITLE__ | The Arcade</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#128218;</text></svg>">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="google-site-verification" content="_-ug1YEibvBzshg7q4aXUvHlGDlyOvi24KvPROBcCx8" />
+
+  <title>__PAGE_TITLE__</title>
+
+  <meta name="description" content="Discover Google Cloud Arcade GEAR skill badges with SkillScout. Explore relevant learning topics, compare badge options, and plan a suggested learning path.">
+
+  <meta name="robots" content="index, follow">
+
+  <link rel="canonical" href="https://arcade-agent-279090840727.us-central1.run.app/">
+
+  <meta name="google-site-verification" content="_-ug1XEibvBzshg7q4aXUvHlGDlyOvi24KvPROBcCx8" />
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SkillScout | Google Cloud Arcade GEAR Badge Discovery Assistant">
+  <meta property="og:description" content="Discover Google Cloud Arcade GEAR skill badges, explore learning opportunities, and plan your next learning milestone.">
+  <meta property="og:url" content="https://arcade-agent-279090840727.us-central1.run.app/">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
@@ -860,6 +891,68 @@ body {
     overflow-x: auto;
   }
 
+  /* ===== SKILLSCOUT SEO CONTENT ===== */
+
+.seo-content {
+  width: 100%;
+  max-width: 900px;
+  padding: 12px 24px 48px;
+  margin: 0 auto;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.seo-content section {
+  margin-bottom: 20px;
+  padding: 24px;
+  background: rgba(17, 28, 46, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 16px;
+}
+
+.seo-content h2 {
+  color: #f8fafc;
+  font-size: 21px;
+  margin: 0 0 14px;
+}
+
+.seo-content h3 {
+  color: #93c5fd;
+  font-size: 15px;
+  margin: 18px 0 6px;
+}
+
+.seo-content p {
+  margin: 0 0 12px;
+}
+
+.seo-content ul {
+  padding-left: 22px;
+  margin: 10px 0;
+}
+
+.seo-content li {
+  margin-bottom: 7px;
+}
+
+.seo-content section > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .seo-content {
+    padding: 12px 12px 32px;
+  }
+
+  .seo-content section {
+    padding: 18px;
+  }
+
+  .seo-content h2 {
+    font-size: 19px;
+  }
+
 }
 
 </style>
@@ -908,6 +1001,7 @@ body {
       </div>
     </div>
   </div>
+
 
 
   <script>
