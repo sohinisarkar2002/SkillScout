@@ -986,6 +986,19 @@ body {
     }
 
 
+    
+    const welcomeMessage = `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
+
+    I search the available Arcade skill badge catalog to help you:
+
+    - Discover badges related to your interests.
+    - Find relevant learning opportunities across Google Cloud topics.
+    - Compare badges and plan a suggested learning path.
+
+    My recommendations are based on the available Arcade badge catalog, not the entire Google Cloud learning ecosystem.
+
+    What would you like to explore?`;
+
     if (conversationHistory.length > 0) {
         conversationHistory.forEach(function(message) {
             addMessage(
@@ -1001,19 +1014,7 @@ body {
         }
 
     } else {
-        addMessage(
-            `Hi! I'm SkillScout, your Google Cloud Arcade GEAR badge discovery assistant. 🎯
-
-        I search the available Arcade skill badge catalog to help you:
-        - Discover badges related to your interests.
-        - Find relevant learning opportunities across Google Cloud topics.
-        - Compare badges and plan a suggested learning path.
-
-        My recommendations are based on the available Arcade badge catalog, not the entire Google Cloud learning ecosystem.
-
-        What would you like to explore?`,
-            "agent"
-        );
+        addMessage(welcomeMessage, "agent", [], false);
     }
 
 
