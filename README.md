@@ -108,25 +108,34 @@ The web interface stores displayed messages and the session identifier in browse
 
 ### 8. Responsive Chat Interface
 
-The custom interface includes:
+The SkillScout frontend provides a refreshed, professional dark-themed interface with:
 
-- A dark-themed layout with SkillScout branding and introductory text.
-- Suggested starter prompts.
+- SkillScout branding and a focused landing section.
+- Suggested starter prompts for AI agents, BigQuery, and Generative AI.
 - User and assistant message bubbles.
 - A message input and send control.
 - A typing indicator.
 - Source links in assistant responses.
 - A clear-conversation control.
-- Browser-side conversation restoration.
+- Browser-side conversation restoration using localStorage.
+- Responsive layouts for desktop and mobile screens.
 
 ### 9. Basic Usage Protection
 
 The backend includes:
 
-- Request rate limiting.
-- Maximum input length validation.
-- Session identifier validation.
-- Estimated model-usage budget checks.
+- Request rate limiting: up to 20 requests per client IP within a 60-second window.
+- Maximum input length validation: 1,500 characters.
+- Request validation for message and session identifier fields.
+- Estimated Gemini token-usage tracking.
+- A configurable estimated lifetime usage threshold of $4.50.
+- Verification-token-based exemption for authorized verification requests.
+
+These controls use in-memory application state and are not globally coordinated across Cloud Run instances.
+
+10. **Instance-local usage controls:** Rate-limit counters and estimated lifetime cost tracking are stored in process memory. They reset when the process restarts and are not shared across multiple Cloud Run instances.
+
+11. **Session identifier management:** The backend associates chat sessions with browser-generated identifiers, but does not implement persistent session storage, expiration, or authenticated ownership.
 
 ---
 
@@ -503,7 +512,9 @@ The application defines several configuration values in `main.py`.
 
 | Setting | Purpose |
 |---|---|
-| `DEVSHELL_PROJECT_ID` | Google Cloud project used by the Vertex AI client. |
+| `GOOGLE_CLOUD_PROJECT` | Preferred Google Cloud project ID for Vertex AI client initialization. |
+| `GCLOUD_PROJECT` | Alternative Google Cloud project ID environment variable. |
+| `DEVSHELL_PROJECT_ID` | Fallback project ID environment variable for Cloud Shell compatibility. |
 | `VERIFY_TOKEN` | Private verification token read from the environment. |
 | `DATASET_ID` | BigQuery dataset identifier; currently `arcade_knowledge`. |
 | `TOP_K_MATCHES` | Number of vector-search matches; currently `4`. |
