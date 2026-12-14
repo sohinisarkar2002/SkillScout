@@ -139,7 +139,7 @@ These controls use in-memory application state and are not globally coordinated 
 
 11. **Session identifier management:** The backend associates chat sessions with browser-generated identifiers, but does not implement persistent session storage, expiration, or authenticated ownership. Session entries can remain in memory for the lifetime of the application process.
 
-12. **Limited catalog coverage:** The current knowledge base contains 28 indexed badge records. Recommendations are limited by this catalog's coverage and may not represent the entire Google Cloud Arcade learning ecosystem.
+12. **Limited catalog coverage:** The knowledge base contains a curated set of indexed badge records. Recommendations are limited by this catalog's coverage and may not represent the entire Google Cloud Arcade learning ecosystem.
 
 13. **Estimated cost tracking:** The $4.50 threshold is based on estimated Gemini token usage. It does not represent actual Google Cloud billing, does not include BigQuery costs, and is not a guaranteed spending cap.
 
