@@ -8,7 +8,7 @@
   {% block robots %}<meta name="robots" content="index, follow, max-image-preview:large">{% endblock %}
   <meta name="theme-color" content="#080d19">
   <link rel="canonical" href="{{ site_url }}{{ path }}">
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ asset_version('favicon.svg') }}">
   <meta name="google-site-verification" content="_-ug1XEibvBzshg7q4aXUvHlGDlyOvi24KvPROBcCx8">
 
   <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
   <meta name="twitter:title" content="{{ title }}">
   <meta name="twitter:description" content="{{ description }}">
 
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_version('style.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body>

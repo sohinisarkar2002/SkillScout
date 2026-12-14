@@ -1,5 +1,6 @@
 import os
 import time
+import hashlib
 import hmac
 from collections import deque
 from flask import Flask, request, jsonify, Response, render_template
@@ -354,6 +355,26 @@ def not_found(_error):
     )
 
 
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+_asset_versions = {}
+
+
+def asset_version(filename):
+    """Cache-busting token: a hash of the file's contents, so it changes on every edit."""
+    if filename not in _asset_versions:
+        try:
+            with open(os.path.join(STATIC_DIR, filename), "rb") as f:
+                _asset_versions[filename] = hashlib.md5(f.read()).hexdigest()[:10]
+        except OSError:
+            return "0"
+    return _asset_versions[filename]
+
+
+@app.context_processor
+def inject_asset_version():
+    return {"asset_version": asset_version}
+
+
 @app.after_request
 def add_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -363,7 +384,10 @@ def add_headers(response):
         "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
     )
     if request.path.startswith("/static/"):
-        response.headers["Cache-Control"] = "public, max-age=86400"
+        # URLs are versioned with ?v=<mtime>, so long caching is safe.
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif response.mimetype == "text/html":
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 

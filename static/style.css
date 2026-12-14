@@ -43,7 +43,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .skip-link:focus { left: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+.container { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 56px); }
 .container.narrow { max-width: 780px; }
 
 /* ===== Top bar ===== */
@@ -303,4 +303,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .card { padding: 22px; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
   .cta { padding: 40px 20px; }
+}
+
+/* ===== Large screens: use the extra width ===== */
+@media (min-width: 1700px) {
+  .container { max-width: 1760px; }
+  .hero { padding: 72px 0 80px; }
+  .hero-grid { gap: 80px; }
+  .hero h1 { font-size: 64px; }
+  .hero-lead { font-size: 19px; max-width: 600px; }
+  .app-panel { height: 720px; }
+  .band { padding: 96px 0; }
+  .section-head { max-width: 760px; }
+  .section-head h2 { font-size: 40px; }
+  .card { padding: 32px; }
 }
